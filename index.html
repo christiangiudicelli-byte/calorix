@@ -1,5 +1,6 @@
+<meta charset="utf-8">
 <title>CALORIX</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root {
     --bg: #F4F7F5;
@@ -18,6 +19,8 @@
     --good: #2F6E4F;
     --focus: #2F6E4F;
     --shadow: 0 1px 2px rgba(23, 33, 28, 0.05), 0 8px 24px rgba(23, 33, 28, 0.06);
+    --topbar-h: 60px;
+    --tabbar-h: 78px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -34,6 +37,7 @@
       --accent-ink: #FFC46B;
       --deficit: #CE6E54;
       --deficit-2: #E59B82;
+      --good: #7FC9A4;
       --focus: #7FC9A4;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
     }
@@ -60,35 +64,42 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; padding: 0; }
+  html { overflow-x: clip; }
   body {
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-  .app {
-    max-width: 430px;
-    margin: 0 auto;
-    padding: 20px 20px 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
-  /* ——— Logo ——— */
-  header { display: flex; justify-content: center; padding-top: 8px; }
+  /* ——— En-tête fixe ——— */
+  #topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+    height: calc(var(--topbar-h) + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
   .logo {
-    font-size: 1.7rem;
+    font-size: 1.55rem;
     font-weight: 800;
     letter-spacing: 0.02em;
     line-height: 1;
     position: relative;
     user-select: none;
   }
-  /* Le point est hors flux (position absolue) : il occupe toujours le même
-     emplacement à droite du X et ne peut jamais déplacer le nom, même
-     invisible. Le clignotement ne touche qu'à l'opacité. */
+  /* Le point est hors flux : il ne peut jamais déplacer le nom.
+     Le clignotement ne touche qu'à l'opacité, calé sur le roulement
+     du chiffre des centièmes (240 ms). */
   .logo .dot {
     position: absolute;
     left: calc(100% + 0.14em);
@@ -97,18 +108,87 @@
     border-radius: 50%;
     background: var(--accent);
     opacity: 1;
-    /* bascule nette : le point est éteint pendant tout le roulement du
-       chiffre des centièmes (240 ms, voir .od-col) et fixe le reste du temps */
     transition: opacity 60ms ease;
   }
   .logo .dot.tick { opacity: 0.1; }
 
-  #appView, #profileView {
+  /* ——— Pied de page fixe : + − période profil ——— */
+  #tabbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 10;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     display: flex;
-    flex-direction: column;
-    gap: 24px;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
   }
-  #appView[hidden], #profileView[hidden] { display: none; }
+  .fbtn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .fbtn:active { transform: scale(0.97); }
+  .fbtn[aria-pressed="true"] { border-color: var(--ink-2); background: var(--track); color: var(--ink); }
+  .fbtn.plus {
+    font-size: 1.05rem; font-weight: 700; padding: 10px 15px; line-height: 1;
+    background: var(--accent); border-color: var(--accent);
+    color: #241B06; /* encre sombre fixe : l'ambre est quasi identique dans les deux thèmes */
+  }
+  .fbtn.minus {
+    font-size: 1.05rem; font-weight: 700; padding: 10px 15px; line-height: 1;
+    background: var(--deficit); border-color: var(--deficit);
+    color: #FFF6F1;
+  }
+  .fbtn.plus[aria-pressed="true"], .fbtn.minus[aria-pressed="true"] { border-color: var(--ink); }
+  /* Initiales de la personne connectée */
+  .fbtn.initials {
+    width: 42px; height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* ——— Zone de contenu entre les deux barres ——— */
+  .views {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: calc(var(--topbar-h) + env(safe-area-inset-top) + 14px) 20px
+             calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+  }
+  .view { display: flex; flex-direction: column; gap: 20px; }
+  .view h2 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    text-align: center;
+    margin: 2px 0 0;
+  }
+  /* La page compteur occupe l'écran ; la jauge se centre dans l'espace libre */
+  #view-main {
+    min-height: calc(100dvh - var(--topbar-h) - var(--tabbar-h)
+                - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);
+  }
+  .gauge-zone {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 216px;
+  }
 
   .label {
     font-size: 0.68rem;
@@ -118,92 +198,21 @@
     color: var(--ink-3);
   }
 
-  /* ——— Profil ——— */
-  #profileView h1 {
-    font-size: 1.35rem;
-    font-weight: 700;
-    margin: 0 0 6px;
-    text-wrap: balance;
-  }
-  #profileView .sub {
-    color: var(--ink-2);
-    font-size: 0.92rem;
-    line-height: 1.5;
-    margin: 0;
-  }
-  form { display: flex; flex-direction: column; gap: 16px; }
-  .seg {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    background: var(--track);
-    border-radius: 12px;
-    padding: 4px;
-  }
-  .seg.three { grid-template-columns: 1fr 1fr 1fr; }
-  .seg button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--ink-2);
-    font: inherit;
-    font-weight: 600;
-    padding: 10px 0;
-    border-radius: 9px;
-    cursor: pointer;
-  }
-  .seg button[aria-pressed="true"] {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: var(--shadow);
-  }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field span { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); }
-  .field input {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: 1rem;
-    padding: 12px 14px;
-    border-radius: 12px;
-    width: 100%;
-  }
-  .field input:focus-visible, .seg button:focus-visible,
-  button:focus-visible, select:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .primary {
-    appearance: none;
-    border: 0;
-    background: var(--ink);
-    color: var(--bg);
-    font: inherit;
-    font-weight: 700;
-    padding: 14px;
-    border-radius: 14px;
-    cursor: pointer;
-    margin-top: 4px;
-  }
-  .primary:active { transform: scale(0.985); }
-  .error { color: var(--accent-ink); font-size: 0.85rem; min-height: 1.2em; margin: 0; }
-
   /* ——— Compteur ——— */
   .counter-block { text-align: center; display: flex; flex-direction: column; gap: 6px; }
   .counter {
     font-variant-numeric: tabular-nums;
     font-weight: 700;
-    font-size: clamp(2.6rem, 13vw, 3.4rem);
+    font-size: clamp(2.4rem, 12vw, 3.2rem);
     letter-spacing: -0.01em;
     line-height: 1;
     display: flex;
     align-items: baseline;
     justify-content: center;
     gap: 0.18em;
+    white-space: nowrap;
   }
+  .counter.compact { font-size: clamp(1.7rem, 8.6vw, 2.4rem); }
   .counter .unit { font-size: 0.34em; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
   .od-digit {
     position: relative;
@@ -234,10 +243,9 @@
   .w-neutral { color: var(--ink-2); }
 
   /* ——— Jauge ——— */
-  .gauge-zone { display: flex; justify-content: center; }
   .gauge {
     position: relative;
-    height: 320px;
+    height: clamp(200px, calc(100dvh - 460px), 340px);
     width: 210px;
   }
   .track {
@@ -266,8 +274,7 @@
     border-radius: 3px;
     background: var(--accent-2);
   }
-  /* Segment activité : même famille de couleur, nuance plus pâle,
-     séparé du segment métabolisme par un fin liseré */
+  /* Segment activité : même famille de couleur, nuance plus pâle */
   .fill-act {
     position: absolute;
     left: 0; right: 0;
@@ -276,8 +283,7 @@
     border-bottom: 2px solid var(--track);
     transition: height 300ms linear, bottom 300ms linear;
   }
-  /* Crédit négatif : la dette pend sous la ligne 0 (déplacée en haut),
-     en terracotta — le rouge de la charte */
+  /* Crédit négatif : la dette pend sous la ligne 0 (déplacée en haut) */
   .fill-neg {
     position: absolute;
     top: 0; left: 0; right: 0;
@@ -306,39 +312,66 @@
   .tick.zero .t-label { color: var(--ink-2); font-weight: 700; }
   .tick.zero .t-line { height: 2px; background: var(--ink-3); }
 
-  /* ——— Cartes ——— */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  /* ——— Formulaires ——— */
+  form { display: flex; flex-direction: column; gap: 16px; }
+  .sub { color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; margin: 0; }
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--track);
+    border-radius: 12px;
+    padding: 4px;
   }
-  .bmr-main {
-    font-size: 1.5rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .bmr-main small { font-size: 0.62em; font-weight: 600; color: var(--ink-2); }
-  .rates {
-    display: flex;
-    gap: 16px;
-    font-size: 0.85rem;
+  .seg.three { grid-template-columns: 1fr 1fr 1fr; }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
     color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 0;
+    border-radius: 9px;
+    cursor: pointer;
   }
-  .profile-line {
-    font-size: 0.85rem;
-    color: var(--ink-3);
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
+  .seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
   }
-
-  /* ——— Pied de page : période + profil ——— */
-  footer { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > span { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); }
+  input {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    padding: 12px 14px;
+    border-radius: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .primary {
+    appearance: none;
+    border: 0;
+    background: var(--ink);
+    color: var(--bg);
+    font: inherit;
+    font-weight: 700;
+    padding: 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .primary:active { transform: scale(0.985); }
   .ghost {
     appearance: none;
     border: 1px solid var(--line);
@@ -350,117 +383,164 @@
     padding: 10px 13px;
     border-radius: 12px;
     cursor: pointer;
+    flex: none;
   }
   .ghost:active { transform: scale(0.98); }
-  .select-wrap { position: relative; }
-  .select-wrap::after {
-    content: "▾";
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-3);
-    pointer-events: none;
-    font-size: 0.8rem;
-  }
-  select {
-    appearance: none;
-    -webkit-appearance: none;
-    border: 1px solid var(--line);
-    background: var(--surface);
+  .error { color: var(--accent-ink); font-size: 0.85rem; min-height: 1.2em; margin: 0; text-align: center; }
+  .input-row { display: flex; gap: 10px; }
+  .ghost.icon { display: inline-flex; align-items: center; padding: 10px 12px; }
+  .photo-chips {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.82rem;
     color: var(--ink-2);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    padding: 10px 26px 10px 12px;
-    border-radius: 12px;
-    cursor: pointer;
+    align-items: center;
   }
-  .ghost.plus {
-    font-size: 1.05rem;
-    font-weight: 700;
-    padding: 10px 15px;
-    line-height: 1;
-    background: var(--accent);
-    border-color: var(--accent);
-    /* encre sombre fixe : l'ambre est quasi identique en clair et en sombre */
-    color: #241B06;
+  .photo-chips button {
+    appearance: none; border: 0; background: var(--track);
+    color: var(--ink-2); font: inherit; font-size: 0.8rem;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
   }
-  .ghost.minus {
-    font-size: 1.05rem;
-    font-weight: 700;
-    padding: 10px 15px;
-    line-height: 1;
-    background: var(--deficit);
-    border-color: var(--deficit);
-    color: #FFF6F1;
+
+  /* ——— Cartes ——— */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .custom-row { display: flex; justify-content: center; gap: 10px; }
-  .add-panel { display: flex; flex-direction: column; gap: 10px; }
+  .bmr-main { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bmr-main small { font-size: 0.62em; font-weight: 600; color: var(--ink-2); }
+  .rates { display: flex; gap: 16px; font-size: 0.85rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .profile-line { font-size: 0.85rem; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 10px; }
+
+  /* ——— Historiques ——— */
   .history {
     list-style: none;
     margin: 0 auto;
     padding: 0;
-    width: min(280px, 100%);
-    max-height: 190px;
-    overflow-y: auto;
+    width: min(320px, 100%);
   }
   .history li {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 7px 2px;
+    padding: 8px 2px;
     font-size: 0.88rem;
     font-variant-numeric: tabular-nums;
   }
   .history li + li { border-top: 1px solid var(--line); }
   .h-when { color: var(--ink-3); font-size: 0.8rem; flex: none; }
-  .h-label {
-    flex: 1;
-    color: var(--ink-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-  }
+  .h-label { flex: 1; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .h-kcal { color: var(--ink-2); font-weight: 600; flex: none; }
   .h-del {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--ink-3);
-    font-size: 1rem;
-    line-height: 1;
-    padding: 4px 8px;
-    border-radius: 8px;
-    cursor: pointer;
+    appearance: none; border: 0; background: transparent;
+    color: var(--ink-3); font-size: 1rem; line-height: 1;
+    padding: 4px 8px; border-radius: 8px; cursor: pointer; flex: none;
   }
   .h-del:hover { color: var(--ink); background: var(--track); }
   .h-empty { justify-content: center; color: var(--ink-3); font-size: 0.8rem; }
-  .custom-row input {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.88rem;
-    padding: 8px 12px;
-    border-radius: 12px;
+
+  /* ——— Page Période ——— */
+  .plist { display: flex; flex-direction: column; margin: 0 auto; width: min(320px, 100%); }
+  .plist button {
+    appearance: none; border: 0; background: transparent;
+    font: inherit; font-size: 0.95rem; color: var(--ink-2);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 6px; cursor: pointer; text-align: left;
   }
+  .plist button + button { border-top: 1px solid var(--line); }
+  .plist button .check { color: var(--accent-ink); font-weight: 700; }
+  .plist button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .custom-row { display: flex; justify-content: center; gap: 10px; }
+  .custom-row input { max-width: 240px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .od-col, .fill, .logo .dot { transition: none; }
+    .od-col, .fill, .fill-act, .fill-neg, .logo .dot { transition: none; }
   }
 </style>
 
-<div class="app">
-  <header>
-    <div class="logo">CALORIX<span class="dot" id="logoDot"></span></div>
-  </header>
+<header id="topbar">
+  <div class="logo">CALORIX<span class="dot" id="logoDot"></span></div>
+</header>
 
-  <section id="profileView" hidden>
+<main class="views">
+
+  <section class="view" id="view-login" hidden>
     <div>
-      <h1>Ton profil</h1>
+      <h2 style="text-align:left" id="loginTitle">Bienvenue</h2>
+      <p class="sub" id="loginSub">Connecte-toi pour retrouver ton profil, tes paramètres et ton historique sur cet appareil.</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="grid-2" id="nameRow" hidden>
+        <label class="field"><span>Prénom</span><input id="inFirst" type="text" autocomplete="given-name"></label>
+        <label class="field"><span>Nom</span><input id="inLast" type="text" autocomplete="family-name"></label>
+      </div>
+      <label class="field"><span>Identifiant</span><input id="inLogin" type="text" autocapitalize="none" autocomplete="username"></label>
+      <label class="field"><span>Mot de passe</span><input id="inPw" type="password" autocomplete="current-password"></label>
+      <p class="error" id="loginError" style="text-align:left"></p>
+      <button class="primary" type="submit" id="btnLoginOk">Se connecter</button>
+      <button class="ghost" type="button" id="btnPasskey" hidden>Se connecter avec Face ID / Touch ID</button>
+      <button class="ghost" type="button" id="btnSwitchMode">Nouveau sur cet appareil ? Créer un profil</button>
+    </form>
+  </section>
+
+  <section class="view" id="view-main" hidden>
+    <div class="counter-block">
+      <div class="label">Crédit alimentaire</div>
+      <div class="counter"><span id="odometer" aria-live="off"></span><span class="unit">kcal</span></div>
+      <div class="weight w-neutral" id="weightLine"></div>
+      <div class="since" id="since"></div>
+    </div>
+    <div class="gauge-zone" aria-hidden="true">
+      <div class="gauge" id="gauge">
+        <div class="track"><div class="fill" id="fill"></div><div class="fill-act" id="fillAct" hidden></div><div class="fill-neg" id="fillNeg" hidden></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-plus" hidden>
+    <h2>Activité</h2>
+    <p class="sub" style="text-align:center">Ajoute les calories dépensées par tes activités : elles créditent ta jauge.</p>
+    <div class="input-row">
+      <input type="number" id="addKcal" inputmode="numeric" min="1" max="10000" placeholder="kcal d’activité" aria-label="Calories d’activité">
+      <button class="ghost" id="btnAddOk">Ajouter</button>
+    </div>
+    <ul class="history" id="histList"></ul>
+  </section>
+
+  <section class="view" id="view-minus" hidden>
+    <h2>Repas</h2>
+    <p class="sub" style="text-align:center">Décris ce que tu as mangé : l’estimation vient en déduction du crédit.</p>
+    <div class="input-row">
+      <button class="ghost icon" id="btnPhoto" aria-label="Ajouter des photos du repas" title="Photos du repas">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      <input type="text" id="subText" placeholder="ex. une pomme, 100 g de riz" aria-label="Aliments mangés">
+      <button class="ghost" id="btnSubOk">Ajouter</button>
+    </div>
+    <div class="photo-chips" id="photoChips" hidden></div>
+    <p class="error" id="subError"></p>
+    <ul class="history" id="histFood"></ul>
+  </section>
+
+  <section class="view" id="view-period" hidden>
+    <h2>Période</h2>
+    <div class="plist" id="periodList"></div>
+    <div class="custom-row" id="customRow" hidden>
+      <input type="date" id="customStart" aria-label="Début de la période personnalisée">
+    </div>
+  </section>
+
+  <section class="view" id="view-profile" hidden>
+    <div>
+      <h2 style="text-align:left">Ton profil</h2>
       <p class="sub">CALORIX calcule ton métabolisme de base et compte, seconde après seconde, les calories que ton corps dépense — même au repos.</p>
     </div>
     <form id="profileForm" novalidate>
@@ -481,9 +561,8 @@
           <button type="button" id="segGain" aria-pressed="false">Prise</button>
         </div>
       </div>
-      <p class="error" id="formError"></p>
-      <button class="primary" type="submit" id="btnSave">Enregistrer</button>
-      <button class="ghost" type="button" id="btnBack" hidden>Retour au compteur</button>
+      <p class="error" id="formError" style="text-align:left"></p>
+      <button class="primary" type="submit">Enregistrer</button>
     </form>
     <section class="card" id="bmrCard" hidden>
       <div class="label">Métabolisme de base</div>
@@ -491,58 +570,28 @@
       <div class="rates"><span id="bmrHour"></span><span id="bmrSec"></span></div>
       <div class="profile-line" id="profileLine"></div>
     </section>
+    <section class="card" id="aiCard" hidden>
+      <div class="label">Agent IA</div>
+      <p class="sub">Avec une clé API Anthropic (créée sur console.anthropic.com, facturée à l’usage — une fraction de centime par repas), l’IA analyse tes textes libres et tes photos pour en déduire les calories. La clé reste sur cet appareil.</p>
+      <div class="input-row">
+        <input type="password" id="apiKeyIn" placeholder="sk-ant-…" autocomplete="off" aria-label="Clé API Anthropic">
+        <button class="ghost" type="button" id="btnKeySave">Enregistrer</button>
+      </div>
+      <p class="sub" id="aiStatus"></p>
+      <button class="ghost" type="button" id="btnKeyDelete" hidden>Supprimer la clé</button>
+    </section>
+    <button class="ghost" type="button" id="btnPasskeyToggle" hidden></button>
+    <button class="ghost" type="button" id="btnLogout" hidden>Se déconnecter</button>
   </section>
 
-  <main id="appView" hidden>
-    <section class="counter-block">
-      <div class="label">Crédit alimentaire</div>
-      <div class="counter"><span id="odometer" aria-live="off"></span><span class="unit">kcal</span></div>
-      <div class="weight w-neutral" id="weightLine"></div>
-      <div class="since" id="since"></div>
-    </section>
+</main>
 
-    <section class="gauge-zone" aria-hidden="true">
-      <div class="gauge" id="gauge">
-        <div class="track"><div class="fill" id="fill"></div><div class="fill-act" id="fillAct" hidden></div><div class="fill-neg" id="fillNeg" hidden></div></div>
-      </div>
-    </section>
-
-    <footer>
-      <button class="ghost plus" id="btnAdd" aria-label="Ajouter des calories d’activité">+</button>
-      <button class="ghost minus" id="btnSub" aria-label="Enregistrer des aliments mangés">−</button>
-      <div class="select-wrap">
-        <select id="periodSel" aria-label="Période">
-          <option value="day">Aujourd’hui</option>
-          <option value="week">Cette semaine</option>
-          <option value="month">Ce mois</option>
-          <option value="quarter">3 derniers mois</option>
-          <option value="half">6 derniers mois</option>
-          <option value="year">Cette année</option>
-          <option value="custom">Personnalisé</option>
-        </select>
-      </div>
-      <button class="ghost" id="btnProfil">Profil</button>
-    </footer>
-    <div class="add-panel" id="addPanel" hidden>
-      <div class="custom-row">
-        <input type="number" id="addKcal" inputmode="numeric" min="1" max="10000" placeholder="kcal d’activité" aria-label="Calories d’activité">
-        <button class="ghost" id="btnAddOk">Ajouter</button>
-      </div>
-      <ul class="history" id="histList"></ul>
-    </div>
-    <div class="add-panel" id="subPanel" hidden>
-      <div class="custom-row">
-        <input type="text" id="subText" placeholder="ex. une pomme, 100 g de riz" aria-label="Aliments mangés">
-        <button class="ghost" id="btnSubOk">Ajouter</button>
-      </div>
-      <p class="error" id="subError" style="text-align:center"></p>
-      <ul class="history" id="histFood"></ul>
-    </div>
-    <div class="custom-row" id="customRow" hidden>
-      <input type="date" id="customStart" aria-label="Début de la période personnalisée">
-    </div>
-  </main>
-</div>
+<footer id="tabbar" hidden>
+  <button class="fbtn plus" id="navPlus" aria-pressed="false" aria-label="Activité">+</button>
+  <button class="fbtn minus" id="navMinus" aria-pressed="false" aria-label="Repas">−</button>
+  <button class="fbtn" id="navPeriod" aria-pressed="false">Période</button>
+  <button class="fbtn initials" id="navProfile" aria-pressed="false" aria-label="Profil">–</button>
+</footer>
 
 <script>
 (function () {
@@ -550,17 +599,31 @@
 
   var STORE_KEY = "calorix.v2";
   var LEGACY_KEY = "calorix.v1";
-  var state = null;          // { sex, height, weight, birth, goal, period, customStart, activities, foods }
+  var ACC_KEY = "calorix.accounts.v1";
+  var acc = null;            // { users: { login: {salt, pwHash, first, last, data} }, lastUser }
+  var currentUser = null;    // login de la personne connectée
+  var signupMode = false;
+  var state = null;          // données du profil connecté (+ activities, foods, weightLog)
   var sex = "M";             // sélections courantes du formulaire
   var goal = "stable";       // "lose" | "stable" | "gain"
   var KCAL_PER_KG = 7700;    // règle de Wishnofsky : ≈ 7 700 kcal par kg
   var gaugeMax = 0;          // échelle courante de la jauge (kcal)
+  var gaugeNeg = false;
   var SCALES = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000,
                 20000, 50000, 100000, 200000, 500000, 1000000];
+  var PERIODS = [
+    { v: "day",     label: "Aujourd’hui" },
+    { v: "week",    label: "Cette semaine" },
+    { v: "month",   label: "Ce mois" },
+    { v: "quarter", label: "3 derniers mois" },
+    { v: "half",    label: "6 derniers mois" },
+    { v: "year",    label: "Cette année" },
+    { v: "custom",  label: "Personnalisé" }
+  ];
   var lastHundredth = null;
   var rafId = null;
   var blinkTimer = null;
-  var gaugeNeg = false;
+  var currentView = "main";
 
   var $ = function (id) { return document.getElementById(id); };
   var fmt2 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -568,7 +631,9 @@
   var fmt1 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   var fmt4 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
-  function load() {
+  // Anciennes données mono-profil (v1/v2) : lues uniquement pour migrer
+  // l'historique de l'appareil dans le premier compte créé
+  function loadLegacy() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) {
@@ -588,7 +653,135 @@
       return s;
     } catch (e) { return null; }
   }
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ——— Comptes locaux ——— */
+  function loadAcc() {
+    try {
+      var raw = localStorage.getItem(ACC_KEY);
+      if (raw) { var a = JSON.parse(raw); if (a && a.users) return a; }
+    } catch (e) {}
+    return { users: {}, lastUser: null };
+  }
+  function saveAcc() { try { localStorage.setItem(ACC_KEY, JSON.stringify(acc)); } catch (e) {} }
+  function save() {
+    if (currentUser && acc.users[currentUser]) {
+      acc.users[currentUser].data = state;
+      saveAcc();
+    }
+  }
+  function randSalt() {
+    var a = new Uint8Array(8);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < 8; i++) a[i] = Math.floor(Math.random() * 256);
+    var out = "";
+    for (var j = 0; j < a.length; j++) out += a[j].toString(16).padStart(2, "0");
+    return out;
+  }
+  function hashPw(pw, salt) {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + "·" + pw))
+        .then(function (buf) {
+          var b = new Uint8Array(buf), out = "";
+          for (var i = 0; i < b.length; i++) out += b[i].toString(16).padStart(2, "0");
+          return out;
+        });
+    }
+    // repli très simple si le contexte n'offre pas crypto.subtle
+    var h = 0, s = salt + pw;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return Promise.resolve("x" + h.toString(16));
+  }
+  /* ——— Passkey (Face ID / Touch ID) ———
+     Sans serveur, la plateforme est le juge : le geste biométrique validé
+     par l'appareil déverrouille le profil associé à la clé. */
+  function passkeySupported() {
+    return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+  }
+  function bufToB64(buf) {
+    var b = new Uint8Array(buf), s = "";
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64ToBuf(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a.buffer;
+  }
+  function anyPasskey() {
+    for (var l in acc.users) if (acc.users[l].passkeyId) return true;
+    return false;
+  }
+  function enablePasskey() {
+    var u = acc.users[currentUser];
+    var challenge = new Uint8Array(16);
+    crypto.getRandomValues(challenge);
+    navigator.credentials.create({ publicKey: {
+      challenge: challenge,
+      rp: { name: "CALORIX" },
+      user: {
+        id: new TextEncoder().encode(currentUser),
+        name: currentUser,
+        displayName: ((u.first || "") + " " + (u.last || "")).trim() || currentUser
+      },
+      pubKeyCredParams: [ { type: "public-key", alg: -7 }, { type: "public-key", alg: -257 } ],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+      timeout: 60000
+    }}).then(function (cred) {
+      u.passkeyId = bufToB64(cred.rawId);
+      saveAcc();
+      updatePasskeyUi();
+    }).catch(function () { /* geste annulé : rien à faire */ });
+  }
+  function disablePasskey() {
+    var u = acc.users[currentUser];
+    delete u.passkeyId;
+    saveAcc();
+    updatePasskeyUi();
+  }
+  function passkeyLogin() {
+    var creds = [];
+    for (var l in acc.users) {
+      if (acc.users[l].passkeyId) {
+        creds.push({ type: "public-key", id: b64ToBuf(acc.users[l].passkeyId), transports: ["internal"] });
+      }
+    }
+    if (!creds.length) return;
+    var challenge = new Uint8Array(16);
+    crypto.getRandomValues(challenge);
+    navigator.credentials.get({ publicKey: {
+      challenge: challenge,
+      allowCredentials: creds,
+      userVerification: "required",
+      timeout: 60000
+    }}).then(function (assertion) {
+      var id = bufToB64(assertion.rawId);
+      for (var l in acc.users) {
+        if (acc.users[l].passkeyId === id) { $("loginError").textContent = ""; openUser(l); return; }
+      }
+      $("loginError").textContent = "Aucun profil ne correspond à cette clé.";
+    }).catch(function () { /* geste annulé : rien à faire */ });
+  }
+  function updatePasskeyUi() {
+    $("btnPasskey").hidden = !(passkeySupported() && anyPasskey());
+    var tgl = $("btnPasskeyToggle");
+    if (passkeySupported() && currentUser && acc.users[currentUser]) {
+      tgl.hidden = false;
+      tgl.textContent = acc.users[currentUser].passkeyId
+        ? "Désactiver Face ID / Touch ID"
+        : "Activer Face ID / Touch ID";
+    } else {
+      tgl.hidden = true;
+    }
+  }
+
+  function initialsOf(u) {
+    var a = (u.first || "").trim(), b = (u.last || "").trim();
+    var ini = (a ? a[0] : "") + (b ? b[0] : "");
+    if (!ini) ini = (currentUser || "?").slice(0, 2);
+    return ini.toUpperCase();
+  }
 
   function ageYears(birthISO, now) {
     var birth = new Date(birthISO + "T00:00:00");
@@ -621,6 +814,130 @@
         return today.getTime();
       default: return today.getTime(); // "day"
     }
+  }
+
+  /* ——— Estimation calorique des aliments (base embarquée) ———
+     u : kcal par unité/portion courante ; g : kcal pour 100 g */
+  var FOODS = {
+    "pomme": {u:80, g:52}, "banane": {u:105, g:89}, "orange": {u:62, g:47},
+    "poire": {u:100, g:57}, "peche": {u:60, g:39}, "abricot": {u:35, g:48},
+    "fraise": {u:6, g:32}, "cerise": {u:5, g:63}, "raisin": {u:3, g:69},
+    "kiwi": {u:45, g:61}, "clementine": {u:35, g:47}, "melon": {u:60, g:34},
+    "pasteque": {u:85, g:30}, "ananas": {u:80, g:50}, "mangue": {u:135, g:60},
+    "citron": {u:20, g:29}, "avocat": {u:240, g:160}, "tomate": {u:22, g:18},
+    "carotte": {u:25, g:41}, "concombre": {u:16, g:15}, "courgette": {u:33, g:17},
+    "salade": {u:15, g:15}, "haricot vert": {u:35, g:31}, "brocoli": {u:50, g:34},
+    "epinard": {u:25, g:23}, "champignon": {u:5, g:22}, "poivron": {u:30, g:26},
+    "oignon": {u:40, g:40}, "pomme de terre": {u:130, g:77}, "patate douce": {u:115, g:86},
+    "riz": {u:200, g:130}, "pates": {u:220, g:131}, "quinoa": {u:170, g:120},
+    "lentilles": {u:180, g:116}, "pois chiches": {u:200, g:164}, "semoule": {u:180, g:112},
+    "pain": {u:75, g:265}, "baguette": {u:560, g:274}, "tranche de pain": {u:75},
+    "pain complet": {u:70, g:247}, "biscotte": {u:35, g:390}, "croissant": {u:230, g:406},
+    "pain au chocolat": {u:280, g:414}, "brioche": {u:110, g:375}, "crepe": {u:110, g:230},
+    "gaufre": {u:150, g:290}, "tartine beurree": {u:120},
+    "oeuf": {u:70, g:143}, "oeuf dur": {u:70}, "omelette": {u:150},
+    "poulet": {u:180, g:165}, "blanc de poulet": {u:165, g:110}, "dinde": {u:150, g:104},
+    "steak": {u:200, g:250}, "steak hache": {u:240, g:250}, "boeuf": {u:200, g:250},
+    "porc": {u:230, g:242}, "cote de porc": {u:230}, "agneau": {u:250, g:294},
+    "jambon": {u:35, g:115}, "tranche de jambon": {u:35}, "saucisse": {u:180, g:301},
+    "saucisson": {u:110, g:411}, "lardons": {u:130, g:275}, "bacon": {u:45, g:405},
+    "saumon": {u:230, g:208}, "thon": {u:150, g:132}, "cabillaud": {u:105, g:82},
+    "sardine": {u:50, g:208}, "crevette": {u:7, g:99}, "truite": {u:160, g:119},
+    "lait": {u:95, g:42}, "verre de lait": {u:95}, "yaourt": {u:60, g:60},
+    "yaourt nature": {u:60}, "fromage blanc": {u:75, g:75}, "petit suisse": {u:50},
+    "fromage": {u:100, g:350}, "camembert": {u:85, g:300}, "comte": {u:120, g:410},
+    "chevre": {u:90, g:300}, "emmental": {u:115, g:380}, "mozzarella": {u:85, g:280},
+    "beurre": {u:75, g:750}, "creme fraiche": {u:30, g:300}, "huile": {u:90, g:900},
+    "pizza": {u:850, g:250}, "part de pizza": {u:210}, "burger": {u:550},
+    "frites": {u:400, g:312}, "kebab": {u:750}, "sandwich": {u:450},
+    "croque monsieur": {u:420}, "quiche": {u:350, g:300}, "part de quiche": {u:350},
+    "soupe": {u:120, g:40}, "salade composee": {u:250}, "sushi": {u:45},
+    "chocolat": {u:25, g:535}, "carre de chocolat": {u:25}, "tablette de chocolat": {u:535},
+    "biscuit": {u:50, g:450}, "cookie": {u:110, g:480}, "madeleine": {u:100},
+    "gateau": {u:300, g:400}, "part de gateau": {u:300}, "tarte": {u:320, g:280},
+    "part de tarte": {u:320}, "glace": {u:125, g:200}, "boule de glace": {u:125},
+    "bonbon": {u:20, g:380}, "barre chocolatee": {u:240}, "chips": {u:150, g:530},
+    "cacahuetes": {u:90, g:600}, "amandes": {u:90, g:600}, "noix": {u:35, g:650},
+    "compote": {u:90, g:90}, "confiture": {u:40, g:270}, "miel": {u:45, g:320},
+    "cereales": {u:140, g:380}, "muesli": {u:180, g:360}, "flocons d'avoine": {u:150, g:370},
+    "cafe": {u:2}, "cafe au lait": {u:40}, "the": {u:2}, "chocolat chaud": {u:150},
+    "jus d'orange": {u:90, g:45}, "verre de jus": {u:90}, "soda": {u:140, g:42},
+    "coca": {u:140, g:42}, "biere": {u:150, g:43}, "verre de vin": {u:85},
+    "vin": {u:85, g:85}, "champagne": {u:90}, "eau": {u:0, g:0}
+  };
+  var NUMWORDS = { "un":1, "une":1, "deux":2, "trois":3, "quatre":4, "cinq":5,
+                   "six":6, "sept":7, "huit":8, "neuf":9, "dix":10, "douze":12 };
+
+  function normTxt(s) {
+    return s.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’']/g, "'")
+      .replace(/\s+/g, " ").trim();
+  }
+  function findFood(txt) {
+    var t = txt.replace(/^(de la |de l'|du |des |le |la |les |un |une |d')/, "").trim();
+    var singular = t.replace(/s\b/g, "");
+    var best = null, bestLen = 0;
+    for (var k in FOODS) {
+      var ks = k.replace(/s\b/g, "");
+      if ((t === k || singular === ks || t.indexOf(k) !== -1 || singular.indexOf(ks) !== -1) && k.length > bestLen) {
+        best = k; bestLen = k.length;
+      }
+    }
+    return best ? FOODS[best] : null;
+  }
+  // Analyse un texte libre → { ok: [{label, kcal}], unknown: [segment] }
+  function parseFoodText(raw) {
+    var out = { ok: [], unknown: [] };
+    var segs = raw.split(/,|;| et /i);
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i].trim();
+      if (!seg) continue;
+      var label = seg.length > 28 ? seg.slice(0, 27) + "…" : seg;
+      var n = normTxt(seg);
+      var m;
+      // « 100 g de riz »
+      if ((m = n.match(/^(\d+(?:[.,]\d+)?)\s*(?:g|gr|grammes?)\s*(?:de\s|d')?\s*(.+)$/))) {
+        var f = findFood(m[2]);
+        if (f && f.g != null) { out.ok.push({ label: label, kcal: f.g * parseFloat(m[1].replace(",", ".")) / 100 }); continue; }
+      }
+      // « 2 pommes », « une banane »
+      var qty = 1, rest = n;
+      if ((m = n.match(/^(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze)\s+(.+)$/))) {
+        qty = NUMWORDS[m[1]] || parseInt(m[1], 10);
+        rest = m[2];
+      }
+      var food = findFood(rest);
+      if (food && food.u != null && qty > 0 && qty <= 50) {
+        out.ok.push({ label: label, kcal: food.u * qty });
+        continue;
+      }
+      // « tarte maison 350 » ou « 350 » : valeur directe en kcal
+      if ((m = n.match(/^(.*?)\s*(\d+)\s*(?:kcal|cal)?$/)) && parseInt(m[2], 10) > 0) {
+        var v = parseInt(m[2], 10);
+        if (v <= 5000) { out.ok.push({ label: m[1] ? label : "saisie directe", kcal: v }); continue; }
+      }
+      out.unknown.push(seg);
+    }
+    return out;
+  }
+
+  // Sommes horodatées comprises dans la période
+  function foodSum(start, now) {
+    var sum = 0;
+    for (var i = 0; i < state.foods.length; i++) {
+      var f = state.foods[i];
+      if (f.t >= start && f.t <= now) sum += f.kcal;
+    }
+    return sum;
+  }
+  function activitySum(start, now) {
+    var sum = 0;
+    for (var i = 0; i < state.activities.length; i++) {
+      var a = state.activities[i];
+      if (a.t >= start && a.t <= now) sum += a.kcal;
+    }
+    return sum;
   }
 
   /* ——— Odomètre ——— */
@@ -702,133 +1019,6 @@
     }
   }
 
-  /* ——— Estimation calorique des aliments (base embarquée) ———
-     u : kcal par unité/portion courante ; g : kcal pour 100 g */
-  var FOODS = {
-    "pomme": {u:80, g:52}, "banane": {u:105, g:89}, "orange": {u:62, g:47},
-    "poire": {u:100, g:57}, "peche": {u:60, g:39}, "abricot": {u:35, g:48},
-    "fraise": {u:6, g:32}, "cerise": {u:5, g:63}, "raisin": {u:3, g:69},
-    "kiwi": {u:45, g:61}, "clementine": {u:35, g:47}, "melon": {u:60, g:34},
-    "pasteque": {u:85, g:30}, "ananas": {u:80, g:50}, "mangue": {u:135, g:60},
-    "citron": {u:20, g:29}, "avocat": {u:240, g:160}, "tomate": {u:22, g:18},
-    "carotte": {u:25, g:41}, "concombre": {u:16, g:15}, "courgette": {u:33, g:17},
-    "salade": {u:15, g:15}, "haricot vert": {u:35, g:31}, "brocoli": {u:50, g:34},
-    "epinard": {u:25, g:23}, "champignon": {u:5, g:22}, "poivron": {u:30, g:26},
-    "oignon": {u:40, g:40}, "pomme de terre": {u:130, g:77}, "patate douce": {u:115, g:86},
-    "riz": {u:200, g:130}, "pates": {u:220, g:131}, "quinoa": {u:170, g:120},
-    "lentilles": {u:180, g:116}, "pois chiches": {u:200, g:164}, "semoule": {u:180, g:112},
-    "pain": {u:75, g:265}, "baguette": {u:560, g:274}, "tranche de pain": {u:75},
-    "pain complet": {u:70, g:247}, "biscotte": {u:35, g:390}, "croissant": {u:230, g:406},
-    "pain au chocolat": {u:280, g:414}, "brioche": {u:110, g:375}, "crepe": {u:110, g:230},
-    "gaufre": {u:150, g:290}, "tartine beurree": {u:120},
-    "oeuf": {u:70, g:143}, "oeuf dur": {u:70}, "omelette": {u:150},
-    "poulet": {u:180, g:165}, "blanc de poulet": {u:165, g:110}, "dinde": {u:150, g:104},
-    "steak": {u:200, g:250}, "steak hache": {u:240, g:250}, "boeuf": {u:200, g:250},
-    "porc": {u:230, g:242}, "cote de porc": {u:230}, "agneau": {u:250, g:294},
-    "jambon": {u:35, g:115}, "tranche de jambon": {u:35}, "saucisse": {u:180, g:301},
-    "saucisson": {u:110, g:411}, "lardons": {u:130, g:275}, "bacon": {u:45, g:405},
-    "saumon": {u:230, g:208}, "thon": {u:150, g:132}, "cabillaud": {u:105, g:82},
-    "sardine": {u:50, g:208}, "crevette": {u:7, g:99}, "truite": {u:160, g:119},
-    "lait": {u:95, g:42}, "verre de lait": {u:95}, "yaourt": {u:60, g:60},
-    "yaourt nature": {u:60}, "fromage blanc": {u:75, g:75}, "petit suisse": {u:50},
-    "fromage": {u:100, g:350}, "camembert": {u:85, g:300}, "comte": {u:120, g:410},
-    "chevre": {u:90, g:300}, "emmental": {u:115, g:380}, "mozzarella": {u:85, g:280},
-    "beurre": {u:75, g:750}, "creme fraiche": {u:30, g:300}, "huile": {u:90, g:900},
-    "pizza": {u:850, g:250}, "part de pizza": {u:210}, "burger": {u:550},
-    "frites": {u:400, g:312}, "kebab": {u:750}, "sandwich": {u:450},
-    "croque monsieur": {u:420}, "quiche": {u:350, g:300}, "part de quiche": {u:350},
-    "soupe": {u:120, g:40}, "salade composee": {u:250}, "sushi": {u:45},
-    "chocolat": {u:25, g:535}, "carre de chocolat": {u:25}, "tablette de chocolat": {u:535},
-    "biscuit": {u:50, g:450}, "cookie": {u:110, g:480}, "madeleine": {u:100},
-    "gateau": {u:300, g:400}, "part de gateau": {u:300}, "tarte": {u:320, g:280},
-    "part de tarte": {u:320}, "glace": {u:125, g:200}, "boule de glace": {u:125},
-    "bonbon": {u:20, g:380}, "barre chocolatee": {u:240}, "chips": {u:150, g:530},
-    "cacahuetes": {u:90, g:600}, "amandes": {u:90, g:600}, "noix": {u:35, g:650},
-    "compote": {u:90, g:90}, "confiture": {u:40, g:270}, "miel": {u:45, g:320},
-    "cereales": {u:140, g:380}, "muesli": {u:180, g:360}, "flocons d'avoine": {u:150, g:370},
-    "cafe": {u:2}, "cafe au lait": {u:40}, "the": {u:2}, "chocolat chaud": {u:150},
-    "jus d'orange": {u:90, g:45}, "verre de jus": {u:90}, "soda": {u:140, g:42},
-    "coca": {u:140, g:42}, "biere": {u:150, g:43}, "verre de vin": {u:85},
-    "vin": {u:85, g:85}, "champagne": {u:90}, "eau": {u:0, g:0}
-  };
-  var NUMWORDS = { "un":1, "une":1, "deux":2, "trois":3, "quatre":4, "cinq":5,
-                   "six":6, "sept":7, "huit":8, "neuf":9, "dix":10, "douze":12 };
-
-  function normTxt(s) {
-    return s.toLowerCase()
-      .normalize("NFD").replace(/[̀-ͯ]/g, "")
-      .replace(/[’']/g, "'")
-      .replace(/\s+/g, " ").trim();
-  }
-  function findFood(txt) {
-    // nettoie articles et pluriels, puis cherche la clé la plus longue contenue
-    var t = txt.replace(/^(de la |de l'|du |des |le |la |les |un |une |d')/, "").trim();
-    var singular = t.replace(/s\b/g, "");
-    var best = null, bestLen = 0;
-    for (var k in FOODS) {
-      var ks = k.replace(/s\b/g, "");
-      if ((t === k || singular === ks || t.indexOf(k) !== -1 || singular.indexOf(ks) !== -1) && k.length > bestLen) {
-        best = k; bestLen = k.length;
-      }
-    }
-    return best ? FOODS[best] : null;
-  }
-  // Analyse un texte libre → { ok: [{label, kcal}], unknown: [segment] }
-  function parseFoodText(raw) {
-    var out = { ok: [], unknown: [] };
-    var segs = raw.split(/,|;| et /i);
-    for (var i = 0; i < segs.length; i++) {
-      var seg = segs[i].trim();
-      if (!seg) continue;
-      var label = seg.length > 28 ? seg.slice(0, 27) + "…" : seg;
-      var n = normTxt(seg);
-      var m;
-      // « 100 g de riz »
-      if ((m = n.match(/^(\d+(?:[.,]\d+)?)\s*(?:g|gr|grammes?)\s*(?:de\s|d')?\s*(.+)$/))) {
-        var f = findFood(m[2]);
-        if (f && f.g != null) { out.ok.push({ label: label, kcal: f.g * parseFloat(m[1].replace(",", ".")) / 100 }); continue; }
-      }
-      // « 2 pommes », « une banane »
-      var qty = 1, rest = n;
-      if ((m = n.match(/^(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze)\s+(.+)$/))) {
-        qty = NUMWORDS[m[1]] || parseInt(m[1], 10);
-        rest = m[2];
-      }
-      var food = findFood(rest);
-      if (food && food.u != null && qty > 0 && qty <= 50) {
-        out.ok.push({ label: label, kcal: food.u * qty });
-        continue;
-      }
-      // « tarte maison 350 » ou « 350 » : valeur directe en kcal
-      if ((m = n.match(/^(.*?)\s*(\d+)\s*(?:kcal|cal)?$/)) && parseInt(m[2], 10) > 0) {
-        var v = parseInt(m[2], 10);
-        if (v <= 5000) { out.ok.push({ label: m[1] ? label : "saisie directe", kcal: v }); continue; }
-      }
-      out.unknown.push(seg);
-    }
-    return out;
-  }
-
-  // Somme des repas horodatés compris dans la période
-  function foodSum(start, now) {
-    var sum = 0;
-    for (var i = 0; i < state.foods.length; i++) {
-      var f = state.foods[i];
-      if (f.t >= start && f.t <= now) sum += f.kcal;
-    }
-    return sum;
-  }
-
-  // Somme des blocs d'activité horodatés compris dans la période
-  function activitySum(start, now) {
-    var sum = 0;
-    for (var i = 0; i < state.activities.length; i++) {
-      var a = state.activities[i];
-      if (a.t >= start && a.t <= now) sum += a.kcal;
-    }
-    return sum;
-  }
-
   /* ——— Boucle (tourne en permanence dès qu'un profil existe) ——— */
   function tick() {
     var now = Date.now();
@@ -840,7 +1030,10 @@
     var eaten = foodSum(start, now);
     var credit = bmrCredit + act - eaten;
 
-    renderOdometer($("odometer"), fmt2.format(credit));
+    var str = fmt2.format(credit);
+    var counterEl = $("odometer").parentElement;
+    counterEl.classList.toggle("compact", str.length > 10);
+    renderOdometer($("odometer"), str);
 
     // Clignotement synchronisé : il part dans la même image d'écran que le
     // passage du centième affiché, à la cadence réelle du métabolisme.
@@ -928,75 +1121,84 @@
     tick();
   }
 
-  /* ——— Vues ——— */
-  function showApp() {
-    $("profileView").hidden = true;
-    $("appView").hidden = false;
-    odShape = "";
-    gaugeMax = 0; // force la reconstruction des graduations
-    $("periodSel").value = state.period;
+  /* ——— Navigation entre pages ——— */
+  var NAV = { plus: "navPlus", minus: "navMinus", period: "navPeriod", profile: "navProfile" };
+  function showView(name) {
+    currentView = name;
+    var views = ["login", "main", "plus", "minus", "period", "profile"];
+    for (var i = 0; i < views.length; i++) {
+      $("view-" + views[i]).hidden = views[i] !== name;
+    }
+    for (var k in NAV) {
+      $(NAV[k]).setAttribute("aria-pressed", k === name ? "true" : "false");
+    }
+    window.scrollTo(0, 0);
+    if (name === "main") { odShape = ""; gaugeMax = 0; if (state) tick(); }
+    if (name === "plus") { $("addKcal").value = ""; renderHistory(); }
+    if (name === "minus") { $("subText").value = ""; $("subError").textContent = ""; renderFoodHistory(); }
+    if (name === "period") renderPeriodList();
+    if (name === "profile") { fillProfileForm(); updatePasskeyUi(); }
+    if (name === "login") updatePasskeyUi();
+  }
+  function navTo(name) {
+    showView(currentView === name ? "main" : name);
+  }
+  $("navPlus").addEventListener("click", function () { navTo("plus"); });
+  $("navMinus").addEventListener("click", function () { navTo("minus"); });
+  $("navPeriod").addEventListener("click", function () { navTo("period"); });
+  $("navProfile").addEventListener("click", function () { navTo("profile"); });
+
+  /* ——— Page Période ——— */
+  function renderPeriodList() {
+    var list = $("periodList");
+    list.textContent = "";
+    for (var i = 0; i < PERIODS.length; i++) {
+      (function (p) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-pressed", state.period === p.v ? "true" : "false");
+        var name = document.createElement("span");
+        name.textContent = p.label;
+        b.appendChild(name);
+        if (state.period === p.v) {
+          var c = document.createElement("span");
+          c.className = "check";
+          c.textContent = "✓";
+          b.appendChild(c);
+        }
+        b.addEventListener("click", function () {
+          state.period = p.v;
+          if (p.v === "custom" && !state.customStart) {
+            var n = new Date();
+            state.customStart = n.getFullYear() + "-" +
+              String(n.getMonth() + 1).padStart(2, "0") + "-" +
+              String(n.getDate()).padStart(2, "0");
+          }
+          save();
+          if (p.v === "custom") {
+            $("customStart").value = state.customStart;
+            $("customRow").hidden = false;
+            renderPeriodList(); // reste sur la page le temps de choisir la date
+          } else {
+            $("customRow").hidden = true;
+            showView("main");
+          }
+        });
+        list.appendChild(b);
+      })(PERIODS[i]);
+    }
     $("customRow").hidden = state.period !== "custom";
     if (state.customStart) $("customStart").value = state.customStart;
-    startLoop();
   }
-  function showProfile() {
-    // La boucle continue de tourner : le crédit est calculé sur horodatage,
-    // rien ne s'arrête pendant la consultation du profil.
-    $("appView").hidden = true;
-    $("profileView").hidden = false;
-    if (state) {
-      sex = state.sex;
-      goal = state.goal || "stable";
-      $("inHeight").value = state.height;
-      $("inWeight").value = state.weight;
-      $("inBirth").value = state.birth;
-      $("bmrCard").hidden = false;
-      $("btnBack").hidden = false;
+  $("customStart").addEventListener("change", function () {
+    if (this.value) {
+      state.customStart = this.value;
+      save();
+      showView("main");
     }
-    syncSeg();
-  }
-  function syncSeg() {
-    $("segM").setAttribute("aria-pressed", sex === "M" ? "true" : "false");
-    $("segF").setAttribute("aria-pressed", sex === "F" ? "true" : "false");
-    $("segLose").setAttribute("aria-pressed", goal === "lose" ? "true" : "false");
-    $("segStable").setAttribute("aria-pressed", goal === "stable" ? "true" : "false");
-    $("segGain").setAttribute("aria-pressed", goal === "gain" ? "true" : "false");
-  }
-
-  $("segM").addEventListener("click", function () { sex = "M"; syncSeg(); });
-  $("segF").addEventListener("click", function () { sex = "F"; syncSeg(); });
-  $("segLose").addEventListener("click", function () { goal = "lose"; syncSeg(); });
-  $("segStable").addEventListener("click", function () { goal = "stable"; syncSeg(); });
-  $("segGain").addEventListener("click", function () { goal = "gain"; syncSeg(); });
-
-  $("profileForm").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var h = parseFloat($("inHeight").value);
-    var w = parseFloat($("inWeight").value);
-    var b = $("inBirth").value;
-    var err = "";
-    var now = Date.now();
-    if (!(h >= 100 && h <= 250)) err = "Indique une taille entre 100 et 250 cm.";
-    else if (!(w >= 30 && w <= 250)) err = "Indique un poids entre 30 et 250 kg.";
-    else if (!b) err = "Indique ta date de naissance.";
-    else {
-      var a = ageYears(b, now);
-      if (!(a >= 10 && a <= 120)) err = "La date de naissance doit correspondre à un âge entre 10 et 120 ans.";
-    }
-    $("formError").textContent = err;
-    if (err) return;
-
-    var period = state && state.period ? state.period : "day";
-    var customStart = state ? state.customStart : null;
-    var activities = state && state.activities ? state.activities : [];
-    var foods = state && state.foods ? state.foods : [];
-    state = { sex: sex, height: h, weight: w, birth: b, goal: goal, period: period,
-              customStart: customStart, activities: activities, foods: foods };
-    save();
-    showApp();
   });
 
-  /* ——— Historiques (+ activités, − repas) ——— */
+  /* ——— Historiques ——— */
   function renderEntries(listEl, entries, sign, emptyMsg) {
     listEl.textContent = "";
     var now = Date.now();
@@ -1060,69 +1262,201 @@
       arr.splice(idx, 1);
       save();
       rerender();
-      tick();
     });
   }
   bindDelete($("histList"), function () { return state.activities; }, renderHistory);
   bindDelete($("histFood"), function () { return state.foods; }, renderFoodHistory);
-  $("btnAdd").addEventListener("click", function () {
-    var panel = $("addPanel");
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) {
-      $("subPanel").hidden = true;
-      $("customRow").hidden = true;
-      $("addKcal").value = "";
-      renderHistory();
-      $("addKcal").focus();
-    } else if (state.period === "custom") {
-      $("customRow").hidden = false;
-    }
-  });
+
+  /* ——— Page Activité (+) ——— */
   function addActivity() {
     var v = parseFloat($("addKcal").value);
     if (!(v > 0 && v <= 10000)) return;
     state.activities.push({ t: Date.now(), kcal: v });
     save();
     $("addKcal").value = "";
-    renderHistory(); // le panneau reste ouvert : la nouvelle ligne apparaît
-    tick();
+    renderHistory(); // la page reste ouverte : la nouvelle ligne apparaît
   }
   $("btnAddOk").addEventListener("click", addActivity);
   $("addKcal").addEventListener("keydown", function (ev) {
     if (ev.key === "Enter") { ev.preventDefault(); addActivity(); }
   });
 
-  /* ——— Aliments mangés (−) ——— */
-  $("btnSub").addEventListener("click", function () {
-    var panel = $("subPanel");
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) {
-      $("addPanel").hidden = true;
-      $("customRow").hidden = true;
-      $("subText").value = "";
-      $("subError").textContent = "";
-      renderFoodHistory();
-      $("subText").focus();
-    } else if (state.period === "custom") {
-      $("customRow").hidden = false;
+  /* ——— Agent IA (clé API Anthropic, stockée sur l'appareil) ——— */
+  var API_KEY_STORE = "calorix.apikey.v1";
+  function getApiKey() {
+    try { return localStorage.getItem(API_KEY_STORE) || ""; } catch (e) { return ""; }
+  }
+  function setApiKey(k) {
+    try {
+      if (k) localStorage.setItem(API_KEY_STORE, k);
+      else localStorage.removeItem(API_KEY_STORE);
+    } catch (e) {}
+  }
+  // Réduit une photo (max 1024 px, JPEG) et renvoie le base64 nu
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var max = 1024;
+        var k = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("photo illisible")); };
+      img.src = url;
+    });
+  }
+  // Demande à Claude d'estimer les calories (texte et/ou photos)
+  function askAI(txt, photosB64) {
+    var content = [];
+    for (var i = 0; i < photosB64.length; i++) {
+      content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: photosB64[i] } });
     }
+    content.push({
+      type: "text",
+      text: "Tu es le moteur d'estimation calorique de l'application CALORIX. " +
+        "À partir de la description et/ou des photos du repas ci-dessous, identifie chaque aliment ou plat " +
+        "et estime ses calories (portion visible ou décrite ; si la quantité est ambiguë, prends une portion courante en France). " +
+        "Réponds UNIQUEMENT avec un tableau JSON, sans aucun autre texte, au format : " +
+        '[{"label": "nom court en français", "kcal": nombre_entier}]' +
+        (txt ? "\n\nDescription : " + txt : "\n\n(Pas de description, uniquement les photos.)")
+    });
+    return fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": getApiKey(),
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "anthropic-beta": "server-side-fallback-2026-07-01"
+      },
+      body: JSON.stringify({
+        model: "claude-opus-5",
+        max_tokens: 1000,
+        output_config: { effort: "low" },
+        fallbacks: "default",
+        messages: [{ role: "user", content: content }]
+      })
+    }).then(function (r) {
+      if (r.status === 401) throw new Error("Clé API invalide — vérifie-la dans Profil.");
+      if (r.status === 429) throw new Error("Trop de demandes d'un coup — réessaie dans un instant.");
+      if (!r.ok) throw new Error("L'analyse a échoué (erreur " + r.status + ").");
+      return r.json();
+    }).then(function (data) {
+      if (data.stop_reason === "refusal") throw new Error("L'IA n'a pas pu analyser ce contenu.");
+      var text = "";
+      for (var i = 0; i < (data.content || []).length; i++) {
+        if (data.content[i].type === "text") text += data.content[i].text;
+      }
+      var m = text.match(/\[[\s\S]*\]/);
+      if (!m) throw new Error("Réponse inattendue de l'IA.");
+      var items = JSON.parse(m[0]);
+      var out = [];
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        var kc = Math.round(Number(it.kcal));
+        if (it && it.label && kc > 0 && kc <= 5000) out.push({ label: String(it.label).slice(0, 28), kcal: kc });
+      }
+      if (!out.length) throw new Error("L'IA n'a identifié aucun aliment.");
+      return out;
+    });
+  }
+
+  /* ——— Page Repas (−) ——— */
+  var pendingPhotos = []; // base64 des photos sélectionnées, prêtes à analyser
+  function renderPhotoChips() {
+    var box = $("photoChips");
+    box.textContent = "";
+    box.hidden = pendingPhotos.length === 0;
+    if (!pendingPhotos.length) return;
+    var lbl = document.createElement("span");
+    lbl.textContent = pendingPhotos.length + (pendingPhotos.length > 1 ? " photos" : " photo");
+    var clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "retirer ×";
+    clear.addEventListener("click", function () { pendingPhotos = []; renderPhotoChips(); });
+    box.appendChild(lbl);
+    box.appendChild(clear);
+  }
+  $("btnPhoto").addEventListener("click", function () { $("photoInput").click(); });
+  $("photoInput").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files, 0, 3); // 3 photos max
+    this.value = "";
+    if (!files.length) return;
+    $("subError").textContent = "";
+    Promise.all(files.map(shrinkPhoto)).then(function (b64s) {
+      pendingPhotos = pendingPhotos.concat(b64s).slice(0, 3);
+      renderPhotoChips();
+    }).catch(function () {
+      $("subError").textContent = "Impossible de lire cette photo.";
+    });
   });
-  function addFood() {
-    var txt = $("subText").value.trim();
-    if (!txt) return;
-    var res = parseFoodText(txt);
+
+  function pushFoods(items) {
     var now = Date.now();
-    for (var i = 0; i < res.ok.length; i++) {
-      state.foods.push({ t: now, kcal: Math.round(res.ok[i].kcal), label: res.ok[i].label });
+    for (var i = 0; i < items.length; i++) {
+      state.foods.push({ t: now, kcal: Math.round(items[i].kcal), label: items[i].label });
     }
-    if (res.ok.length) {
-      save();
-      $("subText").value = "";
-      renderFoodHistory(); // le panneau reste ouvert : la nouvelle ligne apparaît
-      tick();
+    save();
+    $("subText").value = "";
+    pendingPhotos = [];
+    renderPhotoChips();
+    renderFoodHistory();
+  }
+  // « tarte maison 350 » ou « 350 » : enregistrement direct, sans IA
+  function directEntry(txt) {
+    var m = normTxt(txt).match(/^(.*?)\s*(\d+)\s*(?:kcal|cal)?$/);
+    if (m && +m[2] > 0 && +m[2] <= 5000) {
+      return { label: m[1] ? txt.trim().slice(0, 28) : "saisie directe", kcal: +m[2] };
     }
-    $("subError").textContent = res.unknown.length
-      ? "Aliment inconnu : « " + res.unknown.join(" », « ") + " ». Ajoute la valeur, ex. « " + res.unknown[0] + " 250 »."
+    return null;
+  }
+  var aiBusy = false;
+  function addFood() {
+    if (aiBusy) return;
+    var txt = $("subText").value.trim();
+    var errEl = $("subError");
+    errEl.textContent = "";
+    if (!txt && !pendingPhotos.length) return;
+
+    // 1. Je connais le nombre de calories : enregistrement direct
+    if (!pendingPhotos.length) {
+      var d = directEntry(txt);
+      if (d) { pushFoods([d]); return; }
+    }
+    // 2. Je demande à l'agent
+    if (getApiKey()) {
+      aiBusy = true;
+      var btn = $("btnSubOk");
+      btn.textContent = "Analyse…";
+      btn.disabled = true;
+      askAI(txt, pendingPhotos).then(function (items) {
+        pushFoods(items);
+      }).catch(function (e) {
+        errEl.textContent = (e && e.message && !/fetch/i.test(e.message))
+          ? e.message
+          : "Appel à l'IA impossible ici. Utilise l'appli depuis ton adresse GitHub, ou vérifie ta connexion.";
+      }).finally(function () {
+        aiBusy = false;
+        btn.textContent = "Ajouter";
+        btn.disabled = false;
+      });
+      return;
+    }
+    // 3. Sans clé : photos impossibles, texte via l'estimateur embarqué
+    if (pendingPhotos.length) {
+      errEl.textContent = "L'analyse de photos demande une clé API — ajoute-la dans Profil (carte Agent IA).";
+      return;
+    }
+    var res = parseFoodText(txt);
+    if (res.ok.length) pushFoods(res.ok);
+    errEl.textContent = res.unknown.length
+      ? "Aliment inconnu : « " + res.unknown.join(" », « ") + " ». Indique la valeur (ex. « " + res.unknown[0] + " 250 ») ou ajoute une clé API dans Profil pour l'analyse par IA."
       : "";
   }
   $("btnSubOk").addEventListener("click", addFood);
@@ -1130,34 +1464,184 @@
     if (ev.key === "Enter") { ev.preventDefault(); addFood(); }
   });
 
-  $("btnProfil").addEventListener("click", showProfile);
-  $("btnBack").addEventListener("click", showApp);
+  /* ——— Page Profil ——— */
+  function updateAiCard() {
+    $("aiCard").hidden = !currentUser;
+    if (!currentUser) return;
+    var has = !!getApiKey();
+    $("aiStatus").textContent = has
+      ? "Clé enregistrée ✓ — l'analyse par IA est active sur la page Repas (texte libre et photos)."
+      : "Aucune clé enregistrée — la page Repas utilise l'estimateur embarqué (texte seul).";
+    $("btnKeyDelete").hidden = !has;
+    $("apiKeyIn").value = "";
+    $("apiKeyIn").placeholder = has ? "••••••••  (clé enregistrée)" : "sk-ant-…";
+  }
+  $("btnKeySave").addEventListener("click", function () {
+    var k = $("apiKeyIn").value.trim();
+    if (!k) return;
+    setApiKey(k);
+    updateAiCard();
+  });
+  $("btnKeyDelete").addEventListener("click", function () {
+    setApiKey("");
+    updateAiCard();
+  });
 
-  $("periodSel").addEventListener("change", function () {
-    state.period = this.value;
-    $("addPanel").hidden = true;
-    $("subPanel").hidden = true;
-    $("customRow").hidden = state.period !== "custom";
-    if (state.period === "custom" && !$("customStart").value) {
-      var n = new Date();
-      var iso = n.getFullYear() + "-" +
-        String(n.getMonth() + 1).padStart(2, "0") + "-" +
-        String(n.getDate()).padStart(2, "0");
-      $("customStart").value = iso;
-      state.customStart = iso;
+  function fillProfileForm() {
+    updateAiCard();
+    if (!state) return;
+    sex = state.sex;
+    goal = state.goal || "stable";
+    $("inHeight").value = state.height;
+    $("inWeight").value = state.weight;
+    $("inBirth").value = state.birth;
+    $("bmrCard").hidden = false;
+    syncSeg();
+  }
+  function syncSeg() {
+    $("segM").setAttribute("aria-pressed", sex === "M" ? "true" : "false");
+    $("segF").setAttribute("aria-pressed", sex === "F" ? "true" : "false");
+    $("segLose").setAttribute("aria-pressed", goal === "lose" ? "true" : "false");
+    $("segStable").setAttribute("aria-pressed", goal === "stable" ? "true" : "false");
+    $("segGain").setAttribute("aria-pressed", goal === "gain" ? "true" : "false");
+  }
+  $("segM").addEventListener("click", function () { sex = "M"; syncSeg(); });
+  $("segF").addEventListener("click", function () { sex = "F"; syncSeg(); });
+  $("segLose").addEventListener("click", function () { goal = "lose"; syncSeg(); });
+  $("segStable").addEventListener("click", function () { goal = "stable"; syncSeg(); });
+  $("segGain").addEventListener("click", function () { goal = "gain"; syncSeg(); });
+
+  $("profileForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var h = parseFloat($("inHeight").value);
+    var w = parseFloat($("inWeight").value);
+    var b = $("inBirth").value;
+    var err = "";
+    var now = Date.now();
+    if (!(h >= 100 && h <= 250)) err = "Indique une taille entre 100 et 250 cm.";
+    else if (!(w >= 30 && w <= 250)) err = "Indique un poids entre 30 et 250 kg.";
+    else if (!b) err = "Indique ta date de naissance.";
+    else {
+      var a = ageYears(b, now);
+      if (!(a >= 10 && a <= 120)) err = "La date de naissance doit correspondre à un âge entre 10 et 120 ans.";
     }
+    $("formError").textContent = err;
+    if (err) return;
+
+    var period = state && state.period ? state.period : "day";
+    var customStart = state ? state.customStart : null;
+    var activities = state && state.activities ? state.activities : [];
+    var foods = state && state.foods ? state.foods : [];
+    var weightLog = state && Array.isArray(state.weightLog) ? state.weightLog : [];
+    var prevWeight = state ? state.weight : null;
+    if (prevWeight !== w) weightLog.push({ t: now, kg: w }); // journal d'évolution du poids
+    state = { sex: sex, height: h, weight: w, birth: b, goal: goal, period: period,
+              customStart: customStart, activities: activities, foods: foods,
+              weightLog: weightLog };
     save();
-    tick();
+    $("tabbar").hidden = false;
+    startLoop();
+    showView("main");
   });
-  $("customStart").addEventListener("change", function () {
-    if (this.value) {
-      state.customStart = this.value;
-      save();
-      tick();
+
+  /* ——— Connexion / création de profil ——— */
+  function setSignupMode(on) {
+    signupMode = on;
+    $("nameRow").hidden = !on;
+    $("loginTitle").textContent = on ? "Créer un profil" : "Bienvenue";
+    $("loginSub").textContent = on
+      ? "Tes paramètres et ton historique seront enregistrés sur cet appareil, sous ton identifiant."
+      : "Connecte-toi pour retrouver ton profil, tes paramètres et ton historique sur cet appareil.";
+    $("btnLoginOk").textContent = on ? "Créer mon profil" : "Se connecter";
+    $("btnSwitchMode").textContent = on ? "J’ai déjà un profil — me connecter" : "Nouveau sur cet appareil ? Créer un profil";
+    $("loginError").textContent = "";
+    $("inPw").autocomplete = on ? "new-password" : "current-password";
+  }
+  $("btnSwitchMode").addEventListener("click", function () { setSignupMode(!signupMode); });
+
+  function openUser(login) {
+    currentUser = login;
+    acc.lastUser = login;
+    saveAcc();
+    var u = acc.users[login];
+    state = u.data || null;
+    $("navProfile").textContent = initialsOf(u);
+    $("btnLogout").hidden = false;
+    if (state && state.height) {
+      $("tabbar").hidden = false;
+      lastHundredth = null;
+      startLoop();
+      showView("main");
+    } else {
+      // profil pas encore rempli : passage par la page Profil
+      $("tabbar").hidden = true;
+      $("bmrCard").hidden = true;
+      showView("profile");
+    }
+  }
+  function logout() {
+    acc.lastUser = null;
+    saveAcc();
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    currentUser = null;
+    state = null;
+    $("tabbar").hidden = true;
+    $("btnLogout").hidden = true;
+    $("inPw").value = "";
+    setSignupMode(false);
+    showView("login");
+  }
+  $("btnLogout").addEventListener("click", logout);
+  $("btnPasskey").addEventListener("click", passkeyLogin);
+  $("btnPasskeyToggle").addEventListener("click", function () {
+    if (acc.users[currentUser] && acc.users[currentUser].passkeyId) disablePasskey();
+    else enablePasskey();
+  });
+
+  $("loginForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var login = normTxt($("inLogin").value).replace(/\s+/g, "");
+    var pw = $("inPw").value;
+    var errEl = $("loginError");
+    if (login.length < 2) { errEl.textContent = "Indique un identifiant (2 caractères minimum)."; return; }
+    if (pw.length < 4) { errEl.textContent = "Le mot de passe doit faire au moins 4 caractères."; return; }
+    if (signupMode) {
+      var first = $("inFirst").value.trim();
+      var last = $("inLast").value.trim();
+      if (!first || !last) { errEl.textContent = "Indique ton prénom et ton nom (pour tes initiales)."; return; }
+      if (acc.users[login]) { errEl.textContent = "Cet identifiant existe déjà sur cet appareil."; return; }
+      var salt = randSalt();
+      hashPw(pw, salt).then(function (hash) {
+        var isFirstUser = Object.keys(acc.users).length === 0;
+        var data = isFirstUser ? loadLegacy() : null; // absorbe l'historique existant de l'appareil
+        if (data) {
+          if (!Array.isArray(data.weightLog)) data.weightLog = [{ t: Date.now(), kg: data.weight }];
+        }
+        acc.users[login] = { salt: salt, pwHash: hash, first: first, last: last, data: data };
+        saveAcc();
+        $("inPw").value = "";
+        openUser(login);
+      });
+    } else {
+      var u = acc.users[login];
+      if (!u) { errEl.textContent = "Identifiant inconnu sur cet appareil."; return; }
+      hashPw(pw, u.salt).then(function (hash) {
+        if (hash !== u.pwHash) { errEl.textContent = "Mot de passe incorrect."; return; }
+        $("inPw").value = "";
+        errEl.textContent = "";
+        openUser(login);
+      });
     }
   });
 
-  state = load();
-  if (state) { showApp(); } else { showProfile(); }
+  /* ——— Démarrage ——— */
+  acc = loadAcc();
+  if (acc.lastUser && acc.users[acc.lastUser]) {
+    openUser(acc.lastUser);
+  } else {
+    setSignupMode(Object.keys(acc.users).length === 0);
+    showView("login");
+  }
 })();
 </script>
+
