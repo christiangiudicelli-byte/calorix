@@ -231,6 +231,13 @@
   }
   .od-col b { display: block; height: 1em; line-height: 1; font-weight: inherit; }
   .od-sep { display: inline-block; }
+  /* Chiffre des millièmes : plus petit, couleur du point du logo,
+     défilement quasi continu (il change ~18 fois par seconde) */
+  .od-digit.mini {
+    font-size: 0.55em;
+    color: var(--accent);
+  }
+  .od-digit.mini .od-col { transition: top 45ms linear; }
   .since { font-size: 0.8rem; color: var(--ink-3); }
   /* Équivalent poids (7 700 kcal ≈ 1 kg), coloré selon l'objectif */
   .weight {
@@ -627,6 +634,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var fmt2 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var fmt3 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   var fmt0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
   var fmt1 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   var fmt4 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
@@ -975,6 +983,13 @@
         }
       }
       odShape = shape;
+      // le dernier chiffre (les millièmes) est réduit et coloré
+      for (var d = el.children.length - 1; d >= 0; d--) {
+        if (el.children[d].classList.contains("od-digit")) {
+          el.children[d].classList.add("mini");
+          break;
+        }
+      }
     }
     for (var j = 0; j < str.length; j++) {
       if (/[0-9]/.test(str[j])) {
@@ -1030,9 +1045,9 @@
     var eaten = foodSum(start, now);
     var credit = bmrCredit + act - eaten;
 
-    var str = fmt2.format(credit);
+    var str = fmt3.format(credit);
     var counterEl = $("odometer").parentElement;
-    counterEl.classList.toggle("compact", str.length > 10);
+    counterEl.classList.toggle("compact", str.length > 11);
     renderOdometer($("odometer"), str);
 
     // Clignotement synchronisé : il part dans la même image d'écran que le
